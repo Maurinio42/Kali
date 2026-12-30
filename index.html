@@ -364,9 +364,22 @@ padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-r
 .knm{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:5;padding:16px}
 .chip.kn{background:linear-gradient(135deg,#140106,#5a0612);color:#ffd9dc;border-color:#d0122f;box-shadow:0 0 12px #d0122f55}
 @media (prefers-reduced-motion:reduce){#ovKN *,#ovKN{animation:none!important;transition:none!important}.knend .knfl{transform:none;opacity:1}.knl{opacity:1}}
+
+#intro{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .7s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#intro.out{opacity:0;pointer-events:none}
+#intro .ig{width:92px;height:92px;color:var(--rose);animation:igp 2.4s ease-in-out infinite;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--rose) 45%,transparent))}
+@keyframes igp{50%{transform:scale(1.12);opacity:.75}}
+#intro .it{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--gold)}
+#intro video,#knVid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#intro video{background:var(--bg)}
+#intro .isk,#knVid .isk{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:13px;color:var(--mute);opacity:.7;z-index:2;font-family:var(--sans)}
+#knVid{position:fixed;inset:0;z-index:25;background:#000;cursor:pointer}
+#knVid .isk{color:#b98d91}
+@media (prefers-reduced-motion:reduce){#intro .ig{animation:none}}
 </style>
 </head>
 <body>
+<div id="intro" role="button" aria-label="Kali betreten"><svg class="ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><use href="#yoni"/></svg><div class="it">Berühren, um einzutreten</div></div>
 <div id="start"><svg class="scene" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <rect width="400" height="760" style="fill:var(--bg)"/>
 <circle cx="200" cy="330" r="330" style="fill:var(--bg2)" opacity=".7"/>
@@ -801,7 +814,7 @@ let KN=null;
 function knCats(){return CATS.concat(PACKN)}
 function knAll(){const a=S.cards.filter(c=>!c.rw&&!c.fin&&!c.ph&&c.t).map(c=>({t:c.t,i:c.i,c:c.c.slice()}));
 const have=new Set(a.map(c=>c.t));PACKN.forEach(n=>(PACKS[n]||[]).forEach(c=>{if(!have.has(c[0])){have.add(c[0]);a.push({t:c[0],i:c[1],c:[n,...(c[2]||[])].slice(0,3)})}}));return a}
-function knOpen(){S.knCfg=S.knCfg||{n:[2,2,2,2,2],tabu:[],word:""};KN={cfg:JSON.parse(JSON.stringify(S.knCfg))};$("ovKN").classList.add("on");document.body.style.overflow="hidden";knSetup()}
+function knOpen(){S.knCfg=S.knCfg||{n:[2,2,2,2,2],tabu:[],word:""};KN={cfg:JSON.parse(JSON.stringify(S.knCfg))};$("ovKN").classList.add("on");document.body.style.overflow="hidden";$("knB").innerHTML="";knVideo(knSetup)}
 function knClose(){$("ovKN").classList.remove("on");document.body.style.overflow="";KN=null;document.querySelectorAll(".knpet").forEach(e=>e.remove());drawAll();if(Q.length)setTimeout(runQueue,300)}
 function knSetup(){const c=KN.cfg,B=$("knB");
 B.innerHTML=`<div class="knh">Kalis Nacht</div><div class="kns">Eine Nacht, von Stufe 1 bis 5</div>
@@ -871,6 +884,20 @@ const r=$("knEr");r.setAttribute("y",-90);r.setAttribute("height",180);
 for(let k=0;k<26;k++){const e=document.createElement("i");e.className="knpet";e.style.left=Math.random()*100+"vw";e.style.setProperty("--dx",(Math.random()*120-60)+"px");e.style.setProperty("--r",(Math.random()*720-360)+"deg");e.style.animationDuration=(5+Math.random()*5)+"s";e.style.animationDelay=(Math.random()*4)+"s";$("ovKN").appendChild(e)}
 $("knEnd").onclick=knClose}
 /*/KN*/
+
+/*INTRO*/
+(function(){const o=$("intro");let seen=false;try{seen=sessionStorage.getItem("kali-intro")==="1"}catch(e){}
+if(seen){o.remove();return}
+let st=0;const end=()=>{if(st===2)return;st=2;try{sessionStorage.setItem("kali-intro","1")}catch(e){}o.classList.add("out");setTimeout(()=>o.remove(),800)};
+o.addEventListener("click",()=>{if(st===1)return end();if(st)return;st=1;
+ const v=document.createElement("video");v.src="intro.mp4";v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
+ v.onended=end;v.onerror=end;o.innerHTML="";o.appendChild(v);const s=document.createElement("div");s.className="isk";s.textContent="Tippen zum Überspringen";o.appendChild(s);
+ const p=v.play();if(p&&p.catch)p.catch(end);setTimeout(()=>{if(st===1&&v.currentTime===0)end()},2500)})})();
+function knVideo(next){const d=document.createElement("div");d.id="knVid";const v=document.createElement("video");v.src="nacht.mp4";v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
+let done=false;const fin=()=>{if(done)return;done=true;try{v.pause()}catch(e){}d.remove();next()};
+v.onended=fin;v.onerror=fin;d.onclick=fin;d.appendChild(v);const s=document.createElement("div");s.className="isk";s.textContent="Tippen zum Überspringen";d.appendChild(s);$("ovKN").appendChild(d);
+const p=v.play();if(p&&p.catch)p.catch(fin);setTimeout(()=>{if(!done&&v.currentTime===0)fin()},2500)}
+/*/INTRO*/
 </script>
 </body>
 </html>
