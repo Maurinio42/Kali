@@ -376,6 +376,24 @@ padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-r
 #knVid{position:fixed;inset:0;z-index:25;background:#000;cursor:pointer}
 #knVid .isk{color:#b98d91}
 @media (prefers-reduced-motion:reduce){#intro .ig{animation:none}}
+
+nav button.lock{opacity:.42;position:relative}
+nav button .lk{position:absolute;top:5px;right:calc(50% - 20px);width:14px;height:14px;color:var(--gold)}
+.chip.lockc{opacity:.55}.chip.lockc svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px}
+.knhint{flex-basis:100%;font-family:var(--serif);font-style:italic;font-size:15px;color:var(--mute);margin:-2px 2px 4px}
+#coach{position:fixed;inset:0;z-index:45;pointer-events:none;display:none}
+#coach.on{display:block}
+#coach .cblk{position:fixed;inset:0;pointer-events:auto}
+#coach .cspot{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(25,0,12,.62);border:2px solid var(--gold);transition:left .35s,top .35s,width .35s,height .35s;animation:cpul 1.8s ease-in-out infinite;pointer-events:none}
+#coach .cspot.none{width:0!important;height:0!important;border:0;left:50%!important;top:50%!important}
+@keyframes cpul{50%{border-color:var(--rose);box-shadow:0 0 0 9999px rgba(25,0,12,.62),0 0 22px var(--rose)}}
+#coach .cbub{position:fixed;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));margin:0 auto;max-width:420px;background:var(--bg);color:var(--ink);border:1px solid var(--gold);border-radius:18px;padding:14px 16px 12px;box-shadow:0 10px 40px rgba(0,0,0,.35);pointer-events:auto;font-size:16px;line-height:1.45}
+#coach .cbub b{display:block;font-family:var(--serif);font-size:20px;color:var(--rose);margin-bottom:4px;font-weight:600}
+#coach .crow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+#coach .cskip{background:none;border:0;color:var(--mute);font:13px var(--sans);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:36px}
+#coach .cnx{min-height:42px;padding:8px 22px}
+#coach .chand{font-size:14px;color:var(--mute);font-style:italic}
+@media (prefers-reduced-motion:reduce){#coach .cspot{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -480,6 +498,7 @@ padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-r
 <div class="ov" id="ovInfo"><div class="sheet" id="infS"></div></div><div class="ov" id="ovTal"><div class="sheet" id="talS"></div></div>
 <div class="ov" id="ovKN" role="dialog" aria-label="Kalis Nacht"><div class="knw" id="knB"></div></div>
 <div class="ov fx" id="ovFx"></div>
+<div id="coach" aria-live="polite"></div>
 <div class="toast" id="toast"></div>
 
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -587,7 +606,7 @@ setActs(a)}
 function mercy(){ensureWk();S.wk.gn++;save();$("pt").textContent="Gnadengesuch: "+S.q+" entscheidet.";setActs([["Gnade gewähren","d",()=>{toast("Gnade gewährt");closeCard()}],["Ablehnen","p",()=>{mode.denied=1;ptLine(cur);actsFor(cur)}]])}
 function setActs(a){const el=$("acts");el.innerHTML="";a.forEach(([t,k,f])=>{const b=document.createElement("button");b.className="btn "+k;b.textContent=t;b.onclick=f;el.appendChild(b)})}
 function closeCard(){$("flip").classList.remove("f");setTimeout(()=>{$("ovCard").classList.remove("on");cur=null;mode={};shuffle();save();drawAll();runQueue()},350)}
-function execCard(){const L0=level(),b0=badgeTiers(),c=cur,p=calcPts(c),gb=gbActive();c.plays++;c.c.forEach(k=>S.done[k]=(S.done[k]||0)+1);S.idone[c.i]=(S.idone[c.i]||0)+1;(S.log=S.log||[]).push({id:c.id,t:c.t,i:c.i});if(mode.strafe)S.strafe=Math.max(0,(S.strafe||0)-1);if(c.fin){if(!S.kali)Q.push({k:"big",h:"Der Weg ist geschafft",x:"Ihr seid Kali selbst. Im Talentbaum warten jetzt die Opfergaben."});S.kali=1;S.kaliEver=1}delete c.rev;S.pts+=p;afterGain(p,L0,b0,"+"+p+" Punkte"+(mode.blind?" (blind)":gb?" (Begehren)":""));
+function execCard(){const L0=level(),b0=badgeTiers(),c=cur,p=calcPts(c),gb=gbActive();c.plays++;if(S.tut){S.tut.n=(S.tut.n||0)+1;if(!S.tut.seen.exec)setTimeout(()=>{if(tutOn()&&!S.tut.seen.exec&&!TACT)tour("exec")},50)}c.c.forEach(k=>S.done[k]=(S.done[k]||0)+1);S.idone[c.i]=(S.idone[c.i]||0)+1;(S.log=S.log||[]).push({id:c.id,t:c.t,i:c.i});if(mode.strafe)S.strafe=Math.max(0,(S.strafe||0)-1);if(c.fin){if(!S.kali)Q.push({k:"big",h:"Der Weg ist geschafft",x:"Ihr seid Kali selbst. Im Talentbaum warten jetzt die Opfergaben."});S.kali=1;S.kaliEver=1}delete c.rev;S.pts+=p;afterGain(p,L0,b0,"+"+p+" Punkte"+(mode.blind?" (blind)":gb?" (Begehren)":""));
 setActs([["Befehl vergessen","d",()=>{S.cards=S.cards.filter(x=>x.id!==cur.id);closeCard()}],["Befehl merken","p",closeCard],["Befehl ändern","p",()=>{afterEdit=true;openEdit(cur)}]])}
 function openEdit(c){editing=c;$("eT").textContent=c?"Befehl ändern":"Neue Karte";
 const st={t:c&&!c.ph?c.t:"",i:c?c.i:1,c:new Set(c?c.c:[])};openEdit.st=st;$("eTxt").value=st.t;drawEdit();$("ovEdit").classList.add("on")}
@@ -615,7 +634,7 @@ $("bgI").innerHTML=[1,2,3,4,5].map(i=>badge(ISN["Stufe "+i],`<text x="12" y="16.
 $("nQ").oninput=e=>{S.q=e.target.value;save();$("hs").textContent=S.q+" & "+S.d};$("nD").oninput=e=>{S.d=e.target.value;save();$("hs").textContent=S.q+" & "+S.d};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
 ["deck","quest","tal","prof"].forEach(v=>$("v-"+v).classList.toggle("on",v===b.dataset.v));$("add").style.display=b.dataset.v==="deck"?"block":"none";drawAll()});
-function drawAll(){drawDeck();drawSk();drawQuest();drawTal();drawTheme();drawProf()}
+function drawAll(){drawDeck();drawSk();drawQuest();drawTal();drawTheme();drawProf();if(typeof tutApply==="function")tutApply()}
 const Q=[];
 const TTL=["Suchende Seele","Novize","Lotusknospe","Dienende Seele","Hüter der Flamme","Tempeldiener","Geweihter","Vertrauter der Göttin","Kalis Erwählter","Eins mit Kali"];
 const TH=[["bluete","Blüte",()=>true,""],["samt","Samt",()=>level()>=2,"ab Level 2"],["kali-hibiskus","Kali · Hibiskus",()=>level()>=4,"ab Level 4"],["kali-kosmos","Kali · Kosmos",()=>level()>=6,"ab Level 6"],["kali-flamme","Kali · Flamme",()=>level()>=8,"ab Level 8"],["kali-dunkel","Kali · Dunkle Mutter",()=>Object.values(badgeTiers()).some(t=>t>=4),"ein Platin-Abzeichen"],["kali-gold","Kali · Gold",()=>sk("Kalis Gunst")>=1||!!S.kaliEver,"Talent Kalis Gunst"]];
@@ -681,7 +700,7 @@ function drawQAdd(){const el=$("qD");el.innerHTML="";Object.keys(QP).forEach(d=>
 $("qCL").innerHTML=(S.qc||[]).map((x,n)=>`<li>${esc(QN[x.d])}: ${esc(x.t)} <button class="chip" data-n="${n}">Entfernen</button></li>`).join("");
 $("qCL").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.qc.splice(+b.dataset.n,1);save();drawQAdd()})}
 $("qS").onclick=()=>{const t=$("qT").value.trim();if(!t)return toast("Bitte eine Aufgabe eingeben");(S.qc=S.qc||[]).push({d:qd,t});$("qT").value="";save();drawQAdd();toast("Quest gespeichert")};
-function questStep(n,s){const q=S.qs[n];if(q.done||!q.t)return;q.p=Math.max(0,q.p+s);if(q.p>=q.g){q.p=q.g;q.done=1;S.qdone=(S.qdone||0)+1;const L0=level(),b0=badgeTiers(),r=QR[q.d];S.pts+=r;fillLotus(1);afterGain(r,L0,b0,"Quest geschafft! +"+r+" Punkte"+(S.qs.every(x=>x.done)?" · Gunstkarte frei":""))}
+function questStep(n,s){const q=S.qs[n];if(q.done||!q.t)return;q.p=Math.max(0,q.p+s);if(q.p>=q.g){q.p=q.g;q.done=1;S.qdone=(S.qdone||0)+1;if(S.tut&&q.d!=="leicht")S.tut.hq=1;const L0=level(),b0=badgeTiers(),r=QR[q.d];S.pts+=r;fillLotus(1);afterGain(r,L0,b0,"Quest geschafft! +"+r+" Punkte"+(S.qs.every(x=>x.done)?" · Gunstkarte frei":""))}
 save();drawAll();runQueue()}
 function drawGunst(){if(S.gunstW===weekId())return;const r=Math.random(),st=r<.7?1:r<.95?2:3,t=rnd(GU[st]);S.gunstW=weekId();(S.gunstLog=S.gunstLog||[]).push({st,t,w:S.gunstW});save();
 const o=$("ovFx");o.classList.add("on");snd("bell");
@@ -707,7 +726,7 @@ function strafeStufe(){for(let i=5;i>=1;i--)if(iOk(i))return i;return 1}
 function drawStrafe(swap){const t=strafeStufe(),o=S.cards.filter(c=>c.i===t&&!c.ph&&unlocked(c)&&(!cur||c.id!==cur.id));if(!o.length)return toast("Keine Strafkarte verfügbar");openCard(rnd(o),{strafe:1,swapped:swap?1:0})}
 function drawSk(){const el=$("skRow");el.innerHTML="";
 const add=(t,f,cl)=>{const b=document.createElement("button");b.className="chip "+cl;b.textContent=t;b.onclick=f;el.appendChild(b)};
-add(S.moon?"Blutmond: an":"Blutmond: aus",()=>{S.moon=!S.moon;save();drawAll()},S.moon?"on":"");add("Kalis Nacht",knOpen,"kn");
+add(S.moon?"Blutmond: an":"Blutmond: aus",()=>{S.moon=!S.moon;save();drawAll()},S.moon?"on":"");if(unl("kn"))add("Kalis Nacht",knOpen,"kn");else{const b=document.createElement("button");b.className="chip kn lockc";b.innerHTML=LOCK+"Kalis Nacht";b.onclick=()=>toast("Kalis Nacht öffnet sich nach eurer ersten schweren Wochenquest");el.appendChild(b);const d=document.createElement("div");d.className="knhint";d.textContent="Kalis Nacht öffnet sich, sobald ihr eure erste schwere Wochenquest geschafft habt.";el.appendChild(d)}
 if(gbAvail())add("Großes Begehren der Königin",gbStart,"on gbb");
 if(S.strafe>0)add("Urteil der Kali: Strafkarte ziehen ("+S.strafe+")",()=>drawStrafe(false),"on")}
 function tpFree(sd){const L=sd==="q"?TQ:TD,used=L.reduce((a,[n])=>a+sk(n),0)+((S.ops&&S.ops[sd])||0);return((S.tp&&S.tp[sd])||0)+(S.test?(sd==="q"?12:9):0)-used}
@@ -735,7 +754,7 @@ const kaliNow=()=>!!(S&&(S.kali||S.test));
 function hsGo(k){if(k==="yoni"){if(kaliNow())rebirthAsk();else openTp("level")}else openTp(k)}
 function openTp(k){$("tpH").textContent=TPH[k];document.querySelectorAll("#ovTp .tp").forEach(d=>d.hidden=d.dataset.p!==k);$("ovTp").classList.add("on")}
 document.querySelectorAll(".tsc .hs").forEach(g=>{g.onclick=()=>hsGo(g.dataset.h);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();hsGo(g.dataset.h)}}});
-$("tpX").onclick=()=>$("ovTp").classList.remove("on");$("qAdd").onclick=()=>openTp("quest");
+$("tpX").onclick=()=>{$("ovTp").classList.remove("on");drawAll()};$("qAdd").onclick=()=>openTp("quest");
 const TSW={"bluete":["#fde6e8","#e3899c","#b51f4e"],"samt":["#f6c9d2","#8e1638","#2b0614"],"kali-hibiskus":["#ff8a7a","#d0122a","#3a0610"],"kali-kosmos":["#f7c6d8","#7a1648","#2a0d3a"],"kali-flamme":["#ffd27a","#ff6a2a","#4a1206"],"kali-dunkel":["#9fb3ff","#c8102e","#121a33"],"kali-gold":["#fff0b8","#e8b43c","#2a1d08"]};
 function drawScene(){document.querySelector(".tsc").classList.toggle("awake",kaliNow());const L=level(),a=L?thr(L):0,b=thr(L+1),pc=S.test?100:Math.max(0,Math.min(100,(S.pts-a)/(b-a)*100));
 $("tsA").setAttribute("stroke-dasharray",pc.toFixed(1)+" 100");$("tsT").textContent="Level "+L+" · "+(S.kali?"Kali selbst":TTL[Math.min(L,TTL.length-1)])+(S.cyc?" · "+(S.cyc+1)+". Zyklus":"");{const tt=$("tsT");tt.style.fontSize=tt.textContent.length>27?"22px":"";}
@@ -774,9 +793,9 @@ const h=document.createElement("div");h.className="lbl";h.textContent=mode==="ne
 [1,2,3].forEach(n=>{const d=readSlot(n),row=document.createElement("div");row.className="slot";el.appendChild(row);
 if(pend&&pend.n===n){row.innerHTML=`<b>${pend.act==="del"?"Spielstand löschen?":"Spielstand überschreiben?"}</b>`;const bx=document.createElement("div");bx.className="acts";row.appendChild(bx);
 mk("Abbrechen","d",e=>{e.stopPropagation();pend=null;renderStart(mode)},bx);
-mk("Ja","p",e=>{e.stopPropagation();const a=pend.act;pend=null;if(a==="del"){try{localStorage.removeItem("kk-s"+n)}catch(x){}renderStart(mode)}else startGame(n,newState())},bx);return}
+mk("Ja","p",e=>{e.stopPropagation();const a=pend.act;pend=null;if(a==="del"){try{localStorage.removeItem("kk-s"+n)}catch(x){}renderStart(mode)}else tutAsk(n)},bx);return}
 row.innerHTML=`<b>Platz ${n}</b><span>${d?esc(d.q)+" & "+esc(d.d)+" · Level "+lvlOf(d.pts)+" · "+d.pts+" Punkte":"leer"}</span>`;
-if(mode==="new"){row.onclick=()=>{if(d){pend={n,act:"over"};renderStart(mode)}else startGame(n,newState())}}
+if(mode==="new"){row.onclick=()=>{if(d){pend={n,act:"over"};renderStart(mode)}else tutAsk(n)}}
 else if(d){row.onclick=()=>startGame(n,d);const x=document.createElement("button");x.className="chip";x.textContent="Löschen";x.onclick=e=>{e.stopPropagation();pend={n,act:"del"};renderStart(mode)};row.appendChild(x)}
 else row.style.opacity=.4});
 mk("Zurück","d",()=>{pend=null;renderStart()})}
@@ -898,6 +917,76 @@ let done=false;const fin=()=>{if(done)return;done=true;try{v.pause()}catch(e){}d
 v.onended=fin;v.onerror=fin;d.onclick=fin;d.appendChild(v);const s=document.createElement("div");s.className="isk";s.textContent="Tippen zum Überspringen";d.appendChild(s);$("ovKN").appendChild(d);
 const p=v.play();if(p&&p.catch)p.catch(fin);setTimeout(()=>{if(!done&&v.currentTime===0)fin()},2500)}
 /*/INTRO*/
+
+/*TUT*/
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const tutOn=()=>!!(S&&S.tut&&!S.test);
+const unl=k=>!tutOn()||!!S.tut.u[k];
+const TLK={quest:["q","Die Quests öffnen sich nach euren ersten 3 Geboten."],tal:["t","Die Talente öffnen sich mit eurem ersten Level."]};
+const TQU=[];let TACT=null;
+function tutState(){return{u:{q:0,t:0,l:0,b:0,kn:0},n:0,hq:0,seen:{},t0:Date.now()}}
+function tutApply(){
+ document.querySelectorAll("nav button").forEach(b=>{const k=TLK[b.dataset.v];const lk=!!k&&!unl(k[0]);b.classList.toggle("lock",lk);let s=b.querySelector(".lk");if(lk&&!s){s=document.createElement("span");s.className="lk";s.innerHTML=LOCK;b.appendChild(s)}if(!lk&&s)s.remove()});
+ const bg=document.querySelector('.tsc [data-h="badges"]');if(bg)bg.style.display=unl("b")?"":"none";
+ const th=$("tsTh");if(th){th.style.display=unl("l")?"":"none";const lb=th.previousElementSibling;if(lb&&lb.tagName.toLowerCase()==="text")lb.style.display=unl("l")?"":"none"}
+ tutCheck()}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.classList.contains("lock")){e.stopImmediatePropagation();e.preventDefault();toast(TLK[b.dataset.v][1])}},true);
+function tutCheck(){if(!tutOn())return;const T=S.tut,L=level();let ch=0;
+ const op=(k,c)=>{if(!T.u[k]&&c){T.u[k]=1;TQU.push(k);ch=1}};
+ op("q",(T.n||0)>=3);op("t",L>=1);op("l",L>=2);op("b",Object.values(badgeTiers()).some(v=>v>0));op("kn",!!T.hq);
+ if(ch){save();setTimeout(drawAll,0)}}
+const busy=()=>Q.length||["ovFx","ovCard","ovTp","ovEdit","ovKN","ovInfo","ovTal","ovKS"].some(id=>{const e=$(id);return e&&e.classList.contains("on")})||$("start").classList.contains("on")||!!$("intro");
+const goView=v=>{const b=document.querySelector(`nav button[data-v="${v}"]`);if(b&&!b.classList.contains("on"))b.click()};
+const TOURS={
+ start:[{sel:'.tsc [data-h="yoni"]',h:"Willkommen im Tempel",x:"Das ist euer Tempel. In der Mitte seht ihr euer Level. Mit jedem Gebot sammelt ihr Punkte und steigt auf."},
+  {sel:'nav button[data-v="deck"]',h:"Los geht’s",x:"Tippt unten auf „Gebote“.",click:1},
+  {sel:'#fI',h:"Die Stufen",x:"Hier wählt ihr, wie intensiv es wird. Am Anfang sind die sanften Stufen offen, die intensiveren öffnen sich mit der Zeit.",pre:350},
+  {sel:'#fC',h:"Die Kategorien",x:"Hiermit filtert ihr, worauf ihr gerade Lust habt. Ohne Auswahl sind alle Karten dabei."},
+  {sel:'#grid > *',h:"Eine Karte ziehen",x:"Tippt eine Karte an, um sie umzudrehen.",click:1},
+  {sel:'#acts',h:"Merken oder Befehlen",x:"„Befehlen“: Die Königin befiehlt diese Karte jetzt, der Diener führt sie aus. „Merken“: Die Karte kommt für später zurück in den Stapel.",pre:1000}],
+ exec:[{sel:'#acts',h:"Gebot erfüllt",x:"Dafür gibt es Punkte. Jetzt entscheidet ihr: vergessen (die Karte verschwindet ganz), merken (sie kommt wieder) oder ändern (Text anpassen). Nach 3 Geboten öffnet sich der nächste Teil des Tempels.",pre:500}],
+ q:[{sel:'nav button[data-v="quest"]',h:"Neu: Quests",x:"Ihr habt eure ersten Gebote erfüllt. Tippt unten auf „Quests“.",click:1},
+  {sel:'#qList',h:"Treuer Gefährte",x:"Jede Woche gibt es zwei Aufgaben für den Alltag, eine leichte und eine schwere. Für jedes Mal, das der Diener sie erfüllt, tippt ihr eine Knospe an.",pre:350},
+  {sel:'#lotus',h:"Die Lotusblüte",x:"Jede geschaffte Quest füllt ein Blatt. Ist der Lotus voll, bekommt der Diener einen Talentpunkt."},
+  {sel:'#gunst',h:"Gunst der Königin",x:"Habt ihr beide Quests einer Woche geschafft, zieht ihr hier eine Gunstkarte. Und nach eurer ersten schweren Quest öffnet sich Kalis Nacht."}],
+ t:[{sel:'nav button[data-v="tal"]',h:"Neu: Talente",x:"Euer erstes Level! Dafür bekommt die Königin einen Talentpunkt. Tippt unten auf „Talente“.",click:1},
+  {sel:'#tsw',h:"Königin und Diener",x:"Hier wechselt ihr zwischen den Talenten der Königin und des Dieners. Die Königin bekommt Punkte durch Level, der Diener durch den Lotus.",pre:350},
+  {sel:'#tree',h:"Talente erwecken",x:"Tippt ein Talent an, um zu lesen, was es kann, und erweckt es mit einem Punkt."}],
+ l:[{sel:'#tsTh',h:"Neu: Aussehen",x:"Mit diesen Farbknospen ändert ihr das Aussehen von Kali. Weitere Farben schaltet ihr mit der Zeit frei.",view:"prof",pre:350}],
+ b:[{sel:'.tsc [data-h="badges"]',h:"Neu: Abzeichen",x:"Euer erstes Abzeichen! Für jede Kategorie und jede Stufe gibt es Bronze, Silber, Gold und Platin. Ihr bekommt sie, indem ihr Karten dieser Kategorie spielt. Manche schalten Sonderkarten frei. Tippt den Zweig an, um sie zu sehen.",view:"prof",pre:350}],
+ kn:[{sel:'#skRow .kn',h:"Neu: Kalis Nacht",x:"Ihr habt eure erste schwere Quest geschafft. Kalis Nacht ist eine besondere Runde von Stufe 1 bis 5, mit allen Karten, auch denen, die ihr noch nicht freigeschaltet habt.",view:"deck",pre:350}]};
+function tutTick(){if(!tutOn()||TACT)return;const T=S.tut;tutCheck();if(busy())return;
+ if(!T.seen.start){if(Date.now()-T.t0<1600)return;return tour("start")}
+ if(T.pendExec&&!T.seen.exec){return}
+ const k=TQU.shift();if(k&&!T.seen[k])tour(k)}
+setInterval(tutTick,700);
+function tour(name){const st=TOURS[name];if(!st)return;S.tut.seen[name]=1;save();TACT={name,i:0};coachStep()}
+function coachEnd(){TACT=null;const c=$("coach");c.classList.remove("on");c.innerHTML="";cancelAnimationFrame(coachEnd.r)}
+function coachStep(){const st=TOURS[TACT.name],s=st[TACT.i];if(!s)return coachEnd();
+ if(s.view)goView(s.view);
+ setTimeout(()=>{if(!TACT)return;const c=$("coach");c.classList.add("on");
+  const last=TACT.i===st.length-1;
+  c.innerHTML=`${s.click?"":'<div class="cblk"></div>'}<div class="cspot"></div><div class="cbub" role="dialog"><b>${s.h}</b>${s.x}<div class="crow"><button class="cskip">Einführung beenden</button>${s.click?'<span class="chand">Tippt auf das leuchtende Feld</span>':`<button class="btn p cnx">${last?"Verstanden":"Weiter"}</button>`}</div></div>`;
+  const sp=c.querySelector(".cspot"),bu=c.querySelector(".cbub");
+  const place=()=>{if(!TACT)return;const el=document.querySelector(s.sel);const r=el&&el.getBoundingClientRect();
+   if(!r||!r.width&&!r.height){sp.classList.add("none");bu.style.top="40%";bu.style.bottom="auto"}else{sp.classList.remove("none");const p=8;
+    sp.style.left=(r.left-p)+"px";sp.style.top=(r.top-p)+"px";sp.style.width=(r.width+2*p)+"px";sp.style.height=(r.height+2*p)+"px";
+    const vh=innerHeight;if(r.top+r.height/2<vh*0.5){bu.style.top=Math.min(vh-bu.offsetHeight-12,r.bottom+p+14)+"px";bu.style.bottom="auto"}else{bu.style.bottom=Math.min(vh-bu.offsetHeight-12,vh-r.top+p+14)+"px";bu.style.top="auto"}}
+   coachEnd.r=requestAnimationFrame(place)};
+  const el0=document.querySelector(s.sel);if(el0&&el0.scrollIntoView){const r=el0.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-90)el0.scrollIntoView({block:"center",behavior:"smooth"})}
+  place();
+  c.querySelector(".cskip").onclick=()=>{coachEnd();tutSkipAsk()};
+  const nx=c.querySelector(".cnx");if(nx)nx.onclick=()=>{cancelAnimationFrame(coachEnd.r);TACT.i++;coachStep()};
+  if(s.click){const h=e=>{if(!TACT)return document.removeEventListener("click",h,true);if(e.target.closest(s.sel)){document.removeEventListener("click",h,true);cancelAnimationFrame(coachEnd.r);c.classList.remove("on");TACT.i++;setTimeout(coachStep,60)}};document.addEventListener("click",h,true)}
+ },s.pre||0)}
+function tutSkipAsk(){const m=$("ovInfo");$("infS").innerHTML=`<h2>Einführung beenden?</h2><div class="lbl">Dann ist sofort alles freigeschaltet: Quests, Talente, Aussehen, Abzeichen und Kalis Nacht.</div><div class="acts"><button class="btn d" id="tsNo">Weiter mit Einführung</button><button class="btn p" id="tsYes">Alles freischalten</button></div>`;m.classList.add("on");
+ $("tsNo").onclick=()=>m.classList.remove("on");$("tsYes").onclick=()=>{m.classList.remove("on");S.tut=null;TQU.length=0;save();drawAll();toast("Alles freigeschaltet")}}
+function tutAsk(n){const el=$("startBody");el.innerHTML="";const h=document.createElement("div");h.className="lbl";h.textContent="Wie wollt ihr starten?";el.appendChild(h);
+ const mk=(t,s,cls,f)=>{const b=document.createElement("button");b.className="btn big2 "+cls;b.innerHTML=t+(s?`<small style="display:block;font-weight:400;font-size:13px;opacity:.8;margin-top:2px">${s}</small>`:"");b.onclick=f;el.appendChild(b)};
+ mk("Mit Einführung","Kali öffnet sich Schritt für Schritt","p",()=>{const st=newState();st.tut=tutState();startGame(n,st)});
+ mk("Alles sofort frei","Für alle, die Kali schon kennen","",()=>startGame(n,newState()));
+ mk("Zurück","","d",()=>{pend=null;renderStart("new")})}
+/*/TUT*/
 </script>
 </body>
 </html>
